@@ -5,7 +5,7 @@
 <h1 align="center">SideStore Loopback for OpenWrt</h1>
 
 <p align="center">
-  <a href="https://github.com/taney/luci-app-sidestore-loopback/releases/tag/v1.0.0-r2"><img src="https://img.shields.io/github/v/release/taney/luci-app-sidestore-loopback?label=release&color=00b5e2" alt="Latest release"></a>
+  <a href="https://github.com/taney/luci-app-sidestore-loopback/releases/latest"><img src="https://img.shields.io/github/v/release/taney/luci-app-sidestore-loopback?label=release&color=00b5e2" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/OpenWrt-25.12%2B-00b5e2?logo=openwrt&logoColor=white" alt="OpenWrt 25.12+">
   <img src="https://img.shields.io/badge/LuCI-fw4%20%2F%20nftables-0f2942" alt="LuCI, fw4 / nftables">
   <img src="https://img.shields.io/badge/package-APKv3-0f2942" alt="APKv3 package">
@@ -36,7 +36,9 @@ The loopback runs on the router, so it works for any iPhone or iPad on your home
 - [Using It over VPNs like WireGuard, and the Wi-Fi Requirement](#using-it-over-vpns-like-wireguard-and-the-wi-fi-requirement)
 - [Firmware Upgrades (`sysupgrade`) and `owut`](#firmware-upgrades-sysupgrade-and-owut)
 - [Changelog](#changelog)
-- [Repository Layout](#repository-layout) · [Credits](#credits) · [License](#license)
+- [Repository Layout](#repository-layout)
+- [Publishing a Release](#publishing-a-release)
+- [Credits](#credits) · [License](#license)
 
 ---
 
@@ -145,38 +147,56 @@ IP 10.7.0.1.65261 > 10.4.11.101.49152: Flags [SEW] ...   ← reflected by OpenWr
 
 **Requirements:** OpenWrt **25.12 or newer** (which uses `apk` and `fw4`/`nftables`), with LuCI installed. Dependencies `luci-base` and `nftables` are declared by the package.
 
-Download the package from the [**v1.0.0-r2 release**](https://github.com/taney/luci-app-sidestore-loopback/releases/tag/v1.0.0-r2):
+Use option A if the [latest release](https://github.com/taney/luci-app-sidestore-loopback/releases/latest) includes `packages.adb` and `sidestore.pub`. Otherwise, use option B or C.
 
-- [`luci-app-sidestore-loopback-1.0.0-r2.apk`](https://github.com/taney/luci-app-sidestore-loopback/releases/download/v1.0.0-r2/luci-app-sidestore-loopback-1.0.0-r2.apk) — the OpenWrt APKv3 package
-- [`SHA256SUMS.txt`](https://github.com/taney/luci-app-sidestore-loopback/releases/download/v1.0.0-r2/SHA256SUMS.txt) — SHA-256 checksum
+**Option A: install from the signed APK feed (recommended)**
 
-**Option A: download directly on the router (SSH in as `root`)**
+SSH into the router as `root` and download the feed key:
+
+```sh
+wget -O /tmp/sidestore.pub \
+  https://github.com/taney/luci-app-sidestore-loopback/releases/latest/download/sidestore.pub &&
+    sha256sum /tmp/sidestore.pub
+```
+
+Compare the SHA-256 with the fingerprint in the release notes. If it matches, install the key and enable the feed.
+
+```sh
+cp /tmp/sidestore.pub /etc/apk/keys/ &&
+    printf '%s\n' https://github.com/taney/luci-app-sidestore-loopback/releases/latest/download/packages.adb \
+        > /etc/apk/repositories.d/sidestore.list &&
+    apk update &&
+    apk add luci-app-sidestore-loopback
+```
+
+For subsequent upgrades, run `apk update && apk upgrade luci-app-sidestore-loopback`.
+
+**Option B: download directly on the router**
+
+SSH in as `root` and download both files. The manual examples use `1.0.0-r2`. For another [release](https://github.com/taney/luci-app-sidestore-loopback/releases), replace that version throughout the commands, including the tag and filenames. If `wget` is missing, use `uclient-fetch` with the same arguments.
 
 ```sh
 wget -O /tmp/luci-app-sidestore-loopback-1.0.0-r2.apk \
-  https://github.com/taney/luci-app-sidestore-loopback/releases/latest/download/luci-app-sidestore-loopback-1.0.0-r2.apk
-apk add --allow-untrusted /tmp/luci-app-sidestore-loopback-1.0.0-r2.apk
+  https://github.com/taney/luci-app-sidestore-loopback/releases/download/v1.0.0-r2/luci-app-sidestore-loopback-1.0.0-r2.apk &&
+wget -O /tmp/SHA256SUMS.txt \
+  https://github.com/taney/luci-app-sidestore-loopback/releases/download/v1.0.0-r2/SHA256SUMS.txt
 ```
 
-Stock OpenWrt ships `uclient-fetch` as `wget`. If `wget` is missing or fails, use:
+**Option C: copy from your computer with `scp`**
+
+Download `luci-app-sidestore-loopback-1.0.0-r2.apk` and `SHA256SUMS.txt` from [v1.0.0-r2](https://github.com/taney/luci-app-sidestore-loopback/releases/tag/v1.0.0-r2). Replace `192.168.1.1` with your router's IP address.
 
 ```sh
-uclient-fetch -O /tmp/luci-app-sidestore-loopback-1.0.0-r2.apk \
-  https://github.com/taney/luci-app-sidestore-loopback/releases/latest/download/luci-app-sidestore-loopback-1.0.0-r2.apk
+scp luci-app-sidestore-loopback-1.0.0-r2.apk SHA256SUMS.txt root@192.168.1.1:/tmp/
+ssh root@192.168.1.1
 ```
 
-**Option B: copy it from your computer with `scp`**
+**For options B and C**, run this on the router. The APK installs only if its checksum matches. These manual installs use `--allow-untrusted` because they skip the feed key setup.
 
 ```sh
-# on your computer
-scp luci-app-sidestore-loopback-1.0.0-r2.apk root@<router-ip>:/tmp/
-ssh root@<router-ip> 'apk add --allow-untrusted /tmp/luci-app-sidestore-loopback-1.0.0-r2.apk'
-```
-
-`--allow-untrusted` is needed because this package isn't signed by a key in the router's trusted key list. To check the download first, compare its hash with `SHA256SUMS.txt` from the [v1.0.0-r2 release](https://github.com/taney/luci-app-sidestore-loopback/releases/tag/v1.0.0-r2):
-
-```sh
-sha256sum /tmp/luci-app-sidestore-loopback-1.0.0-r2.apk
+cd /tmp &&
+    awk '$2 == "luci-app-sidestore-loopback-1.0.0-r2.apk"' SHA256SUMS.txt | sha256sum -c - &&
+    apk add --allow-untrusted ./luci-app-sidestore-loopback-1.0.0-r2.apk
 ```
 
 If **SideStore Loopback** doesn't appear in the LuCI menu right away, clear the LuCI cache:
@@ -330,6 +350,9 @@ The files are then kept across `sysupgrade`. `pre-deinstall` removes only these 
 
 ```
 Makefile                                   OpenWrt/LuCI package Makefile
+.github/workflows/release.yml              manual GitHub Actions release workflow
+.github/scripts/build-apk.sh               build the APK and optional signed indexes
+.github/scripts/test-apk.sh                test installation, upgrade and removal
 root/etc/config/sidestore_loopback         default UCI config (disabled by default)
 root/etc/init.d/sidestore-loopback         procd init script that installs the nftables rule
 root/usr/share/luci/menu.d/                LuCI menu entry (Services → SideStore Loopback)
@@ -342,6 +365,14 @@ LICENSE                                    Apache License 2.0
 ```
 
 The prebuilt `.apk` is attached to the [GitHub Releases](https://github.com/taney/luci-app-sidestore-loopback/releases) page and is not stored in the git history. You can also build the package in the OpenWrt 25.12 SDK or buildroot by placing this directory under `feeds/luci/applications/`.
+
+## Publishing a Release
+
+Update `PKG_VERSION` or `PKG_RELEASE` in the Makefile, then select **Actions → Release APK → Run workflow**.
+
+The workflow uses the commit timestamp as `SOURCE_DATE_EPOCH` for reproducible builds. It tests installation, upgrade, configuration preservation and removal on OpenWrt before publishing.
+
+For a signed feed, set the Actions secret `SIGN_PRIVATE_KEY` to an unencrypted RSA key (PEM or Base64-encoded PEM). With an empty secret, the workflow publishes the unsigned APK and its checksum, keeping any existing signed feed on Latest.
 
 ## Credits
 
