@@ -383,6 +383,10 @@ The workflow uses the commit timestamp as `SOURCE_DATE_EPOCH` for reproducible b
 
 For a signed feed, set the Actions secret `SIGN_PRIVATE_KEY` to an unencrypted RSA key (PEM or Base64-encoded PEM). With an empty secret, the workflow publishes the unsigned APK and its checksum, keeping any existing signed feed on Latest.
 
+## Community Ports (Older OpenWrt / GL.iNet)
+
+- **GL.iNet Beryl AX / OpenWrt 21.02 (`opkg`):** [PatrickPro/glinet-app-sidestore-loopback](https://github.com/PatrickPro/glinet-app-sidestore-loopback) — independent third-party backport targeting stock GL.iNet firmware (OpenWrt 21.02) with a native GL.iNet Admin Panel UI and `opkg` feed.
+
 ## Credits
 
 - **Taney Dich**: concept, and testing on OpenWrt 25.12.6 and iOS 27.1.
