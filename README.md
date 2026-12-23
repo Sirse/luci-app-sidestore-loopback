@@ -243,6 +243,13 @@ table ip sidestore {
 
 Open SideStore or Locus on the iPhone, then run the command again. If the `packets` counter goes up, the router is seeing and reflecting the app's traffic.
 
+The previous rule stays active if validation fails or nftables rejects the update.
+If the active rule differs from the settings saved in LuCI, check the router log:
+
+```sh
+logread -e sidestore-loopback
+```
+
 To watch the reflection live (install with `apk add tcpdump` if needed):
 
 ```sh
