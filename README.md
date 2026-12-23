@@ -132,6 +132,8 @@ rm -f /tmp/luci-indexcache.*; rm -rf /tmp/luci-modulecache/; /etc/init.d/rpcd re
 
 ### Step 3: Verify
 
+In LuCI, **Runtime status** shows the active IPv4 address, interfaces, and packet and byte counters directly from nftables. It refreshes automatically and warns if the rule differs from the UCI settings. **Inactive** means the chain is absent. **Unavailable** means LuCI could not read or recognize the rule.
+
 Show the active rule and its packet counter:
 
 ```sh
